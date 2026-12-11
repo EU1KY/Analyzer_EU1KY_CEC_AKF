@@ -19,8 +19,8 @@
 
 #include "audioirq.h"
 
-uint8_t Audio_Status;
-uint8_t Audio_Play_Status;
+volatile uint8_t Audio_Status;
+volatile uint8_t Audio_Play_Status;
 //uint8_t Audio_Error;
 
 void BSP_AUDIO_IN_TransferComplete_CallBack(void)
