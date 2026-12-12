@@ -163,11 +163,11 @@ void DSP_Init(void)
     uint32_t tmp;
 
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RM);
-    Rmeas = *(float *)&tmp;
+    memcpy(&Rmeas, &tmp, sizeof(Rmeas));
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RADD);
-    RmeasAdd = *(float *)&tmp;
+    memcpy(&RmeasAdd, &tmp, sizeof(RmeasAdd));
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RLOAD);
-    Rload = *(float *)&tmp;
+    memcpy(&Rload, &tmp, sizeof(Rload));
 
     OSL_Select(CFG_GetParam(CFG_PARAM_OSL_SELECTED));
     OSL_LoadErrCorr();

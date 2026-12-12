@@ -5,6 +5,10 @@
 #include <string.h>
 #include <stdint.h>
 
+//Bit copy between float and uint32_t without breaking strict aliasing rules
+static inline uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, sizeof(u)); return u; }
+static inline float u2f(uint32_t u) { float f; memcpy(&f, &u, sizeof(f)); return f; }
+
 static uint32_t g_cfg_array[CFG_NUM_PARAMS] = {0};
 const char *g_aa_dir = "/aa";
 static const char *g_cfg_dir = "/aa/config";
@@ -437,11 +441,11 @@ void CFG_Init(void)
     CFG_SetParam(CFG_PARAM_GEN_F, 14000000ul);
     CFG_SetParam(CFG_PARAM_PAN_CENTER_F, 0);
     float tmp = 5.1f;
-    CFG_SetParam(CFG_PARAM_BRIDGE_RM, *((uint32_t *)&tmp));
+    CFG_SetParam(CFG_PARAM_BRIDGE_RM, f2u(tmp));
     tmp = 200.f;
-    CFG_SetParam(CFG_PARAM_BRIDGE_RADD, *((uint32_t *)&tmp));
+    CFG_SetParam(CFG_PARAM_BRIDGE_RADD, f2u(tmp));
     tmp = 51.f;
-    CFG_SetParam(CFG_PARAM_BRIDGE_RLOAD, *((uint32_t *)&tmp));
+    CFG_SetParam(CFG_PARAM_BRIDGE_RLOAD, f2u(tmp));
     CFG_SetParam(CFG_PARAM_COM_PORT, COM1);
     CFG_SetParam(CFG_PARAM_COM_SPEED, 38400);
     CFG_SetParam(CFG_PARAM_LOWPWR_TIME, 0);
@@ -711,7 +715,7 @@ const char *CFG_GetStringValue(uint32_t param_idx)
         sprintf(tstr, "%d", (int)((int32_t)uval));
         break;
     case CFG_PARAM_T_F32:
-        sprintf(tstr, "%f", *(float *)&uval);
+        sprintf(tstr, "%f", u2f(uval));
         break;
     case CFG_PARAM_T_CH:
         memcpy(tstr, &uval, 4);
