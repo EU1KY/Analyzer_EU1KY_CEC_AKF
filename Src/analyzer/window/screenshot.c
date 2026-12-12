@@ -198,7 +198,7 @@ void AnalyzeTime(WORD datex, char *str)
 
 int16_t SCREENSHOT_SelectFileNames(int fileNoMin)
 {
-    char string0[10];
+    char string0[16];
 
     f_mkdir(SNDIR);
     //Scan dir for snapshot files

@@ -487,7 +487,7 @@ void recMenuDraw(void)
 //Draw REC/PLAY Status Information
 static void DrawStatusInfo(int justTimeUpdate, int totalTimeMSec)
 {
-    char str[10] = "";
+    char str[16] = "";
 
 #define BACK_TIME_COLOR LCD_RGB(4, 26, 37)
 #define STATUS_COLOR_DISABLE LCD_RGB(57, 70, 76)

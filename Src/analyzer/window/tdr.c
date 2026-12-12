@@ -299,7 +299,10 @@ static void TDR_DrawGrid(void)
     for (i = 0; i < 7; i++)
     {
         LCD_Line(LCD_MakePoint(X0, Y0 - yi[i]), LCD_MakePoint(X0 + WWIDTH - 1, Y0 - yi[i]), LCD_RGB(80, 80, 80));
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wstringop-truncation"
         strncpy(text0, texti[i], 3);
+#pragma GCC diagnostic pop
         FONT_Write(FONT_FRAN, LCD_RED, BackGrColor, X0 + WWIDTH + 2, Y0 - yi[i] - 10, text0);
     }
 }

@@ -197,11 +197,11 @@ static void MeasurementModeDraw(DSP_RX rx)
     if (r > 0.05)
         rp = r + im * (im / r);
     else
-        rp = 10000.0;
+        rp = 10000.0f;
     if (im * im > 0.0025)
         xp = im + r * (r / im);
     else
-        im = 10000.0;
+        xp = 10000.0f;
     if (parallel == 1)
     {
         r = rp;
