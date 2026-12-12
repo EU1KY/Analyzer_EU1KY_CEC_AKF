@@ -158,6 +158,15 @@ void LCD_FillRect(LCDPoint p1, LCDPoint p2, LCDColor color)
         p1.y = p2.y;
         p2.y = px.y;
     }
+    //After the exchange above p2.y can be above p1.y (e.g. an empty bar with p2.x = p1.x - 1).
+    //p2.y - p1.y was then negative, i.e. a ~65535 line DMA2D fill past the framebuffer that
+    //overwrote whatever lies after it in SDRAM.
+    if (p1.y > p2.y)
+    {
+        px.y = p1.y;
+        p1.y = p2.y;
+        p2.y = px.y;
+    }
 
     color |= 0xFF000000;
     BSP_LCD_SetTextColor(color);
@@ -308,7 +317,9 @@ void LCD_VLine(LCDPoint a, uint16_t length, LCDColor color)
 {
     if (a.x >= 479)
         a.x = 479;
-    if (a.y + length >= 271)
+    if (a.y >= 271)
+        a.y = 271;
+    if (a.y + length >= 271) //a.y is clamped first, so this never goes negative
         length = 271 - a.y;
     if (length == 0)
         return;
@@ -325,7 +336,9 @@ void LCD_VLine(LCDPoint a, uint16_t length, LCDColor color)
 
 void LCD_HLine(LCDPoint a, uint16_t length, LCDColor color)
 {
-    if (a.x + length >= 479)
+    if (a.x >= 479)
+        a.x = 479;
+    if (a.x + length >= 479) //a.x is clamped first, so this never goes negative
         length = 479 - a.x;
     if (length == 0)
         return;
