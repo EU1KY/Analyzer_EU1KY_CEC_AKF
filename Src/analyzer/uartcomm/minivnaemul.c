@@ -246,18 +246,13 @@ void PROTOCOL_Handler_VNA(void)
 
         //uint32_t adcamp = (crealf(rx) + floatToADCOffset) * floatToADCScale;
         //uint32_t adcphs = (cimagf(rx) + floatToADCOffset) * floatToADCScale;
-        adcamp = (mag1 + floatToADCOffset) * floatToADCScale;
-        adcphs = (phase1 + floatToADCOffset) * floatToADCScale;
-
-        if (adcphs < 0)
-            adcphs = 0;
-        else if (adcphs >= 4096)
-            adcphs = 4095;
-
-        if (adcamp < 0)
-            adcamp = 0;
-        else if (adcamp >= 4096)
-            adcphs = 4095;
+        {
+            //Clamp in float: the targets are unsigned, so a "< 0" test after conversion never fires
+            float famp = (mag1 + floatToADCOffset) * floatToADCScale;
+            float fphs = (phase1 + floatToADCOffset) * floatToADCScale;
+            adcamp = (famp <= 0.f) ? 0 : (famp >= 4095.f) ? 4095 : (uint32_t)famp;
+            adcphs = (fphs <= 0.f) ? 0 : (fphs >= 4095.f) ? 4095 : (uint32_t)fphs;
+        }
 
         //DSP_RX rx = DSP_MeasuredZ();
         while (AAUART_IsBusy())

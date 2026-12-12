@@ -25,6 +25,7 @@
 // Runs in main window only
 //==========================================================================================
 #define RXB_SIZE 64
+#define FRX_MAX_STEPS 10000 //upper limit for frx<n>, avoids an endless blocking sweep
 
 extern void Sleep(uint32_t);
 
@@ -52,10 +53,17 @@ static char *_trim(char *str)
 
 static int PROTOCOL_RxCmd(void)
 {
+    static int lastWasCR = 0;
     int ch = AAUART_Getchar();
     if (ch == EOF)
         return 0;
-    else if (ch == '\r' || ch == '\n')
+    if (ch == '\n' && lastWasCR)
+    {//LF of a CR+LF pair: not a second (empty) command
+        lastWasCR = 0;
+        return 0;
+    }
+    lastWasCR = (ch == '\r');
+    if (ch == '\r' || ch == '\n')
     {
         // command delimiter
         if (!rx_ctr)
@@ -171,7 +179,7 @@ void PROTOCOL_Handler_AA600(void)
         uint32_t FHz = 0;
         if (isdigit((int)rxstr_p[2]))
         {
-            FHz = (uint32_t)atoi(&rxstr_p[2]);
+            FHz = (uint32_t)strtoul(&rxstr_p[2], NULL, 10);
         }
         else
         {
@@ -179,7 +187,7 @@ void PROTOCOL_Handler_AA600(void)
             return;
         }
 
-        if (FHz < BAND_FMIN)
+        if (FHz < BAND_FMIN || FHz > CFG_GetParam(CFG_PARAM_BAND_FMAX))
         {
             AAUART_PutString(ERR);
         }
@@ -196,7 +204,7 @@ void PROTOCOL_Handler_AA600(void)
         uint32_t sw = 0;
         if (isdigit((int)rxstr_p[2]))
         {
-            sw = (uint32_t)atoi(&rxstr_p[2]);
+            sw = (uint32_t)strtoul(&rxstr_p[2], NULL, 10);
         }
         else
         {
@@ -216,14 +224,14 @@ void PROTOCOL_Handler_AA600(void)
 
         if (isdigit((int)rxstr_p[3]))
         {
-            steps = (uint32_t)atoi(&rxstr_p[3]);
+            steps = (uint32_t)strtoul(&rxstr_p[3], NULL, 10);
         }
         else
         {
             AAUART_PutString(ERR);
             return;
         }
-        if (steps == 0)
+        if (steps == 0 || steps > FRX_MAX_STEPS)
         {
             AAUART_PutString(ERR);
             return;

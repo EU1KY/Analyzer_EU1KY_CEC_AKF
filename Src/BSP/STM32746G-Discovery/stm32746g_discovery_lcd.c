@@ -803,6 +803,9 @@ void BSP_LCD_DisplayStringAtLine(uint16_t Line, uint8_t *ptr)
   */
 void BSP_LCD_DrawHLine(uint16_t X, uint16_t Y, uint16_t Length)
 {
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (X >= BSP_LCD_GetXSize() || Y >= BSP_LCD_GetYSize()) return;
+  if (Length > BSP_LCD_GetXSize() - X) Length = BSP_LCD_GetXSize() - X;
   if(Length==0) return;
   uint32_t  Xaddress = 0;
 
@@ -830,6 +833,9 @@ void BSP_LCD_DrawHLine(uint16_t X, uint16_t Y, uint16_t Length)
 void BSP_LCD_DrawVLine(uint16_t X, uint16_t Y, uint16_t Length)
 {
 
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (X >= BSP_LCD_GetXSize() || Y >= BSP_LCD_GetYSize()) return;
+  if (Length > BSP_LCD_GetYSize() - Y) Length = BSP_LCD_GetYSize() - Y;
   if(Length==0) return;
   uint32_t  Xaddress = 0;
 
@@ -1228,6 +1234,11 @@ void BSP_LCD_FillRect(uint16_t Xpos, uint16_t Ypos, uint16_t Width, uint16_t Hei
 {
 
 uint32_t  x_address = 0;
+  /* Clip to the screen: a write past the framebuffer corrupts the rest of the SDRAM */
+  if (Xpos >= BSP_LCD_GetXSize() || Ypos >= BSP_LCD_GetYSize()) return;
+  if (Width > BSP_LCD_GetXSize() - Xpos) Width = BSP_LCD_GetXSize() - Xpos;
+  if (Height > BSP_LCD_GetYSize() - Ypos) Height = BSP_LCD_GetYSize() - Ypos;
+  if (Width == 0 || Height == 0) return;
 
   /* Set the text color */
   BSP_LCD_SetTextColor(DrawProp[ActiveLayer].TextColor);

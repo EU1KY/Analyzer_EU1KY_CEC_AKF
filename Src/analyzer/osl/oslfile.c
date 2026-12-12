@@ -189,6 +189,10 @@ void OSL_ScanErrCorr(void (*progresscb)(uint32_t))
 }
 
 //Linear interpolation; idea: OM0IM, DH1AKF
+//Reworked: interpolate between the exact calibration frequencies of idx and idx+1
+//(the previous fraction below 150 MHz was always out of range, so no correction was
+//applied; at FMAX the magnitude was multiplied by 0), never read past the last entry,
+//and take the shortest way around +/-pi when interpolating the phase.
 void OSL_CorrectErr(uint32_t fhz, float *magdif, float *phdif)
 {
     if (!osl_err_loaded)
@@ -196,39 +200,32 @@ void OSL_CorrectErr(uint32_t fhz, float *magdif, float *phdif)
     int idx = GetIndexForFreq(fhz);
     if (-1 == idx)
         return;
-    float correct = 0.f, v0 = 0.f, diff = 0.f, factor;
-    if (fhz >= CFG_GetParam(CFG_PARAM_BAND_FMAX))
-        correct = 0.0f;
-    else
+    int nEntries = (int)OSL_NUM_VALID_ENTRIES;
+    if (idx >= nEntries)
+        idx = nEntries - 1;
+
+    float mag = osl_errCorr[idx].mag0;
+    float phase = osl_errCorr[idx].phase0;
+    if (idx + 1 < nEntries)
     {
-        v0 = osl_errCorr[idx].mag0;
-        diff = osl_errCorr[idx + 1].mag0 - v0;
-    }
-    if (idx >= MID_IDX)
-        factor = (float)(fhz - OSL_FREQUENCY_BORDER) / OSL_SCAN_STEP - (idx - MID_IDX);
-    //factor=(float)(fhz-OSL_FREQUENCY_BORDER)/OSL_SCAN_STEP;
-    else
-        factor = (float)(fhz - CFG_GetParam(CFG_PARAM_BAND_FMIN) / OSL_SMALL_SCAN_STEP) - idx;
-    //factor=(float)(fhz-CFG_GetParam(CFG_PARAM_BAND_FMIN)/OSL_SMALL_SCAN_STEP);
-
-    // factor -= trunc(factor);
-    if ((-1.f <= factor) && (factor <= 1.f))
-    {
-
-        *magdif *= (v0 + diff * factor);
-
-        if (fhz == CFG_GetParam(CFG_PARAM_BAND_FMAX))
-            correct = 0.0f;
-        else
+        uint32_t f0 = OSL_GetCalFreqByIdx(idx);
+        uint32_t f1 = OSL_GetCalFreqByIdx(idx + 1);
+        if (f1 > f0 && fhz > f0)
         {
-            v0 = osl_errCorr[idx].phase0;
-            diff = osl_errCorr[idx + 1].phase0 - v0;
+            float frac = (float)(fhz - f0) / (float)(f1 - f0);
+            if (frac > 1.0f)
+                frac = 1.0f;
+            mag += (osl_errCorr[idx + 1].mag0 - mag) * frac;
+            float dph = osl_errCorr[idx + 1].phase0 - phase;
+            if (dph > M_PI)
+                dph -= 2 * M_PI;
+            else if (dph < -M_PI)
+                dph += 2 * M_PI;
+            phase += dph * frac;
         }
-
-        correct = v0 + diff * factor;
-
-        *phdif -= correct;
     }
+    *magdif *= mag;
+    *phdif -= phase;
 }
 
 //---------------------------------------------------------------------------------

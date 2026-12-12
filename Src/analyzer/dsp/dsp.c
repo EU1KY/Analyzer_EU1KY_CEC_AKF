@@ -163,11 +163,11 @@ void DSP_Init(void)
     uint32_t tmp;
 
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RM);
-    Rmeas = *(float *)&tmp;
+    memcpy(&Rmeas, &tmp, sizeof(Rmeas));
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RADD);
-    RmeasAdd = *(float *)&tmp;
+    memcpy(&RmeasAdd, &tmp, sizeof(RmeasAdd));
     tmp = CFG_GetParam(CFG_PARAM_BRIDGE_RLOAD);
-    Rload = *(float *)&tmp;
+    memcpy(&Rload, &tmp, sizeof(Rload));
 
     OSL_Select(CFG_GetParam(CFG_PARAM_OSL_SELECTED));
     OSL_LoadErrCorr();
@@ -255,6 +255,35 @@ static float DSP_FilterArray(float *arr, int nm, int doRetries)
     return result;
 }
 
+//Same as DSP_FilterArray, but for angles in radians: samples are first unwrapped
+//around the first one so that values on both sides of +/-pi are averaged correctly,
+//then the result is wrapped back into (-pi, pi]. Returns 0.0 to ask for a retry.
+static float DSP_FilterPhase(float* arr, int nm, int doRetries)
+{
+    int i;
+    if (nm <= 0)
+        return 0.0f;
+    if (nm > MAXNMEAS)
+        nm = MAXNMEAS;
+    float ref = arr[0];
+    for (i = 1; i < nm; i++)
+    {
+        float d = arr[i] - ref;
+        if (d > M_PI)
+            arr[i] -= 2 * M_PI;
+        else if (d < -M_PI)
+            arr[i] += 2 * M_PI;
+    }
+    float res = DSP_FilterArray(arr, nm, doRetries);
+    if (res == 0.0f)
+        return res;
+    if (res > M_PI)
+        res -= 2 * M_PI;
+    else if (res <= -M_PI)
+        res += 2 * M_PI;
+    return res;
+}
+
 void DSP_Sample(void)
 {
     extern SAI_HandleTypeDef haudio_in_sai;
@@ -314,8 +343,8 @@ REMEASURE:
     //Now perform filtering to remove outliers with sigma > 1.0
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
-    phdif = DSP_FilterArray(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     { //need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -391,8 +420,8 @@ REMEASURE:
     //Now perform filtering to remove outliers with sigma > 1.0
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
-    phdif = DSP_FilterArray(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     { //need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -482,8 +511,8 @@ REMEASURE:
     //Now perform filtering to remove outliers with sigma > 1.0
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
-    phdif = DSP_FilterArray(phdif_buf, nMeasurements, retries);
-    if (mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f)
+    phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
+    if ((mag_v == 0.0f || mag_i == 0.0f || phdif == 0.0f) && retries > 0)
     { //need to measure again : too much noise detected
         retries--;
         goto REMEASURE;
@@ -602,7 +631,7 @@ void DSP_MeasureLC(uint32_t freqHz, int applyErrCorr, int applyOSL, int nMeasure
     //Now perform filtering to remove outliers with sigma > 1.0
     mag_v = DSP_FilterArray(mag_v_buf, nMeasurements, retries);
     mag_i = DSP_FilterArray(mag_i_buf, nMeasurements, retries);
-    phdif = DSP_FilterArray(phdif_buf, nMeasurements, retries);
+    phdif = DSP_FilterPhase(phdif_buf, nMeasurements, retries);
 
     magdif = mag_v / _nonz(mag_i);
 

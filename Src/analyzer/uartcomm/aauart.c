@@ -73,9 +73,13 @@ int DBG_Printf(const char *fmt, ...)
     int np = 0;
     va_list ap;
     va_start(ap, fmt);
-    np = vsnprintf(tmpBuf, 255, fmt, ap);
-    tmpBuf[np] = '\0';
+    np = vsnprintf(tmpBuf, sizeof(tmpBuf), fmt, ap);
     va_end(ap);
+    if (np < 0)
+        return np;
+    if (np >= (int)sizeof(tmpBuf))
+        np = sizeof(tmpBuf) - 1; //vsnprintf returns the untruncated length
+    tmpBuf[np] = '\0';
     DBG_Str(tmpBuf);
     return np;
 }
@@ -131,7 +135,7 @@ void AAUART_IRQHandler(void)
         {
             //All bytes have been transmitted
             //Disable TXE interrupt
-            MODIFY_REG(UartHandle.Instance->CR1, 0, USART_CR1_TCIE);
+            CLEAR_BIT(UartHandle.Instance->CR1, USART_CR1_TCIE);
             AAUART_busy = 0;
         }
     }

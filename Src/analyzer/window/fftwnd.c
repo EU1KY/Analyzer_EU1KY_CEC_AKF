@@ -261,8 +261,8 @@ void FFTWND_Proc(void)
 
         if (oscilloscope)
         {
-            uint16_t lasty_left = 210;
-            uint16_t lasty_right = 210;
+            int lasty_left = 210; //signed: the value is clamped to 0 below
+            int lasty_right = 210;
             int16_t *pData;
             int16_t minMag = 32767;
             int16_t maxMag = -32767;

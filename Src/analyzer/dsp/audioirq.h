@@ -16,8 +16,8 @@
 #define AUDIO_TRANSFER_HALF 1
 #define AUDIO_TRANSFER_COMPLETE 2
 
-extern uint8_t Audio_Status;
-extern uint8_t Audio_Play_Status;
+extern volatile uint8_t Audio_Status;
+extern volatile uint8_t Audio_Play_Status;
 
 //Callback function using HAL Driver
 void BSP_AUDIO_IN_TransferComplete_CallBack(void);

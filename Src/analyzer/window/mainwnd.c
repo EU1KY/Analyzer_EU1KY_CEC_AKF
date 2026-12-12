@@ -305,7 +305,8 @@ void Reload_Proc(void)
     Page--;
     EndFlag = 1;
     newLoad = 1;
-    Line += Pmax - 1;
+    if (Pmax > 0) //no file: stay on line 0 (Line became 65535 and the cursor was drawn over the title)
+        Line += Pmax - 1;
     idx = Line % 12;
     LCD_Rectangle(LCD_MakePoint(0, idx * 16 + 31), LCD_MakePoint(280, idx * 16 + 16 + 32), CurvColor);
 

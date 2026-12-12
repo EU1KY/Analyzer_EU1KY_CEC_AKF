@@ -1910,8 +1910,7 @@ uint32_t GetFrequency(uint32_t f0)
     // fo in kHz
     uint32_t fkhz = f0;
 
-    if (PanFreqWindow(&fkhz, &span))
-        ;
+    (void)PanFreqWindow(&fkhz, &span); //fkhz is only changed when the user confirms
     return fkhz;
 }
 
