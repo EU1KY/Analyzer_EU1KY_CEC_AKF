@@ -466,7 +466,7 @@ void Measure_LCR_Proc(void)
     MeasureFreq = (uint32_t *)SDRH_malloc(sizeof(uint32_t) * 55);
 
     //Check Range
-    if (CFG_GetParam(CFG_PARAM_LC_INDEX) < 0 || CFG_GetParam(CFG_PARAM_LC_INDEX) > 6)
+    if (CFG_GetParam(CFG_PARAM_LC_INDEX) > 6)
     {
         CFG_SetParam(CFG_PARAM_LC_INDEX, 5); //Default Value
         MeasureStartFreq = GetLCStepFreq(CFG_GetParam(CFG_PARAM_LC_INDEX));

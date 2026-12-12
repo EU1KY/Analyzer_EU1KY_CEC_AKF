@@ -242,7 +242,7 @@ void DSP_LoadInformation(void)
     }
 
     //Default Setting
-    if ((*DSP_OUT_VOL < 10) || (*DSP_OUT_VOL > 256) || (*filterApplyFreq1) < 200 || (*filterApplyFreq2 < 200)) //Not Load Configuration
+    if ((*DSP_OUT_VOL < 10) || (*DSP_OUT_VOL > 100) || (*filterApplyFreq1) < 200 || (*filterApplyFreq2 < 200)) //Not Load Configuration
     {
         *DSP_OUT_VOL = 100;                   //0
         *nowSelectedFilter = DSP_FILTER_NONE; //2
