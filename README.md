@@ -5,6 +5,10 @@ EU1KY is taking over his repo maintenance, now at the EU1KY GIT account since th
 The code is cleaned in order to be built without warnings. Some bugs have been fixed, some improvements made.
 I have no much time to deal with this code, but will add some requested features and fixes soon.
 
+# Further development
+
+The project development continues here https://github.com/thomz0r/mini1300-firmware
+
 # antennaanalyzer
 EU1KY Antenna Analyzer Firmware modified by DH1AKF and KD8CEC
 Actual informations you can find at https://groups.io/g/Analyzer-EU1KY
